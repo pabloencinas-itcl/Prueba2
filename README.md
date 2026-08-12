@@ -6,10 +6,6 @@ carrito, ahora cada juguete se puede personalizar con **extras opcionales**
 pueden combinar libremente y afectan al precio y a la descripción final del
 producto.
 
-<<<<<<< HEAD
-Sigue siendo un proyecto de consola, sin base de datos ni dependencias
-externas, pensado como ejercicio de diseño de software.
-
 ## Funcionalidades
 
 1. Ver catálogo de juguetes (con categoría, precio y stock).
@@ -41,7 +37,7 @@ de archivos y clases son deliberadamente "de negocio" (juguetes, extras,
 catálogo...) y no delatan el patrón.
 =======
 ## Funcionalidades
->>>>>>> 4fe8b6a51c7702aa70d23b846803936d7819ab01
+
 
 Si quieres identificarlo, fíjate especialmente en `items.py`:
 
