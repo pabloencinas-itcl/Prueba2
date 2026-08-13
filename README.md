@@ -1,55 +1,53 @@
-# 🧸 Tienda de Juguetes (Python) — v2
+# 🧸 Tienda de Juguetes (Python) — v3
 
-Versión elaborada de la tienda de juguetes: además del catálogo y el
-carrito, ahora cada juguete se puede personalizar con **extras opcionales**
-(envoltorio de regalo, grabado, garantía extendida, pack de pilas) que se
-pueden combinar libremente y afectan al precio y a la descripción final del
-producto.
+Misma funcionalidad que las versiones anteriores (catálogo, carrito y
+compra), pero organizada con una arquitectura distinta, pensada para que
+el núcleo de negocio no dependa de detalles como "es una consola" o "los
+datos están en una lista en memoria".
+
+Sigue siendo un proyecto de consola sin dependencias externas.
 
 ## Funcionalidades
 
-1. Ver catálogo de juguetes (con categoría, precio y stock).
-2. Añadir un juguete al carrito, eligiendo cantidad y, opcionalmente, uno o
-   varios extras que se van sumando sobre el propio juguete.
-3. Ver el carrito, con el precio final de cada línea (juguete + extras).
-4. Finalizar la compra: se descuenta el stock del juguete correspondiente
-   (aunque en el carrito aparezca "envuelto" con sus extras) y se vacía el
-   carrito.
+1. Ver catálogo de juguetes.
+2. Añadir un juguete al carrito (validando stock).
+3. Ver el carrito y el total.
+4. Finalizar la compra (descuenta stock y vacía el carrito).
 5. Salir.
 
 ## Estructura del proyecto
 
 ```
-tienda_juguetes_v2/
-├── items.py       # Qué es un juguete y qué son los extras que se le pueden añadir
-├── catalog.py      # Gestión del conjunto de juguetes disponibles
-├── cart.py         # Carrito de la compra
-├── store_app.py    # Flujo de la aplicación (menú de consola)
-├── main.py         # Punto de entrada
+tienda_juguetes_v3/
+├── contracts.py     # Lo que el negocio necesita del mundo exterior, sin decir cómo se cumple
+├── core.py          # La lógica de negocio en sí (Toy, CartLine, ShopService)
+├── memory_store.py  # Una forma concreta de guardar los juguetes (en memoria)
+├── console_io.py    # Una forma concreta de hablar con el usuario (por consola)
+├── main.py          # Aquí se decide qué piezas concretas se usan y se arranca la app
 └── README.md
 ```
 
 ## Sobre el diseño
 
-A propósito, en este README no se indica qué patrón de diseño concreto sigue
-la relación entre `Toy` y los distintos `*Addon` en `items.py`. Los nombres
-de archivos y clases son deliberadamente "de negocio" (juguetes, extras,
-catálogo...) y no delatan el patrón.
-=======
-## Funcionalidades
+Como en la versión anterior, no se indica aquí explícitamente qué patrón de
+arquitectura se ha seguido. Esta vez el patrón no está a nivel de una
+clase concreta, sino en **cómo están relacionados los archivos entre sí**:
+qué depende de qué, y en qué dirección.
 
+Algunas preguntas que te pueden ayudar a investigarlo:
 
-Si quieres identificarlo, fíjate especialmente en `items.py`:
+- Abre `core.py`. ¿Importa algo de `memory_store.py` o de `console_io.py`?
+  ¿De qué depende entonces `ShopService` para hacer su trabajo?
+- Abre `contracts.py`. ¿Qué tienen en común `InventoryAccess` y
+  `OutputChannel`? ¿Quién los usa y quién los implementa?
+- Compara `memory_store.py` y `console_io.py`. Si mañana quisieras cambiar
+  el almacenamiento en memoria por uno en un fichero, o la consola por una
+  interfaz web, ¿cuántas líneas de `core.py` tendrías que tocar?
+- Mira `main.py`. ¿Qué hace que no hace ningún otro archivo del proyecto?
 
-- Qué interfaz comparten `Toy` y `ItemAddon`.
-- Qué guarda `ItemAddon` en su constructor y qué hace con ello en
-  `get_price()` / `get_description()`.
-- Qué pasa si aplicas dos extras seguidos sobre el mismo juguete (mira
-  `store_app.py`, en `_add_to_cart`, cómo se reasigna la variable `item` en
-  cada vuelta del bucle).
-
-Eso debería ser suficiente para reconocer el patrón sin que lo diga el
-nombre de ningún archivo.
+Si al responder esas preguntas ves que hay una "zona" del proyecto que no
+sabe nada del resto y que todo lo demás gira a su alrededor, vas por el
+buen camino.
 
 ## Requisitos
 
